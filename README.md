@@ -68,7 +68,7 @@ The steering clearly changed what Autofit built. Without it, the 625k session wo
 - The 625k Autofit categorical ensemble gained **0.000114 AUC** on one fold, then scored **0.83541 public**, below the raw model's **0.83743**. The corrected experiment marking only `job_level`, `stock_option_level` and `performance_rating` categorical scored **0.835212**, also below the same-fold raw baseline's **0.835252**.
 - The later XGBoost blend's **+0.00013 public AUC** is modest. It did not beat the separate attributed community stack, and the private leaderboard may rank it differently.
 
-This exposed a practical Autofit model-selection weakness, filed as [PriorLabs/autofit issue #31](https://github.com/PriorLabs/autofit/issues/31) with a [local repro summary](AUTOFIT_WEAKNESS.md): with `--single-fold`, a tiny positive gain can become the default final ensemble without an independent confirmation or prominent warning. The public-score reversal does **not** prove which part of the validation or refit process caused it.
+This exposed a practical Autofit model-selection weakness, filed as [PriorLabs/autofit issue #31](https://github.com/PriorLabs/autofit/issues/31) with a [local repro summary](AUTOFIT_WEAKNESS.md): with `--single-fold`, a tiny positive gain can become the default final ensemble without an independent confirmation or prominent warning. I opened [draft PR #32](https://github.com/PriorLabs/autofit/pull/32) to warn in `autofit results` and the HTML report when a final ROC AUC ensemble has less than a 0.001 single-fold gain. The warning leaves model selection unchanged; all 1,223 tests pass. The public-score reversal does **not** prove which part of the validation or refit process caused it.
 
 ## What the experiments mean
 
