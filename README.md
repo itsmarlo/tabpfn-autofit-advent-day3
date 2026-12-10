@@ -2,7 +2,7 @@
 
 **Start with the [public case study](https://www.kaggle.com/competitions/playground-series-s6e12/discussion/764737).** Autofit tested fold-safe pay, promotion and stress features on a 200,000-row pilot. Its best three-fold ensemble gained only **0.000057 ROC AUC** over the raw TabPFN-4 baseline. A separate 625,000-row raw model scored higher publicly, but used a different validation setup.
 
-**Leaderboard update, 10 December 2026:** My best public score is now **0.83899, rank 33** (up from 0.83743, rank 732 immediately before the new submission). This latest gain came from [goodpjw2008's public community stack](https://www.kaggle.com/code/goodpjw2008/s6e12-part-4-265-oof-gentf-bag-lb-0-83899), whose predictions I checked and submitted through [this notebook](https://www.kaggle.com/code/itsmarlo/s6e12-community-stack-submission). **It is independent of Autofit** and does not change the controlled Autofit result below. Kaggle's public board uses roughly 20% of test rows; the final private ranking may differ.
+**Autofit results:** The 200k pilot ensemble scored **0.83661** publicly. A second 625k Autofit session found an ordinal categorical experiment and blended it 2:1 with the raw baseline. On one fixed fold, the ensemble improved ROC AUC from **0.835252 to 0.835366**, yet scored only **0.83541** publicly versus **0.83743** for the raw 625k model. The validation gain did not transfer to the public subset; see [ENTRY.md](ENTRY.md) and the [second session report](autofit-report-c75bb7-public.html). Autofit produced the experiments and the submitted predictions.
 
 | Pilot, same three folds | ROC AUC |
 | --- | ---: |
@@ -13,6 +13,8 @@
 | Autofit ensemble | **0.834219** |
 
 The larger raw model scored **0.835252** on one fold and **0.83743** publicly. Its validation score is not a controlled comparison with the pilot. See [ENTRY.md](ENTRY.md) for the full six-row table, [KAGGLE_DISCUSSION.md](KAGGLE_DISCUSSION.md) for the published rerun recipe, and the [pilot](autofit-report-964d72-public.html) and [larger raw-model](autofit-report-c75bb7-public.html) reports for experiment details. [WALKTHROUGH_SCRIPT.md](WALKTHROUGH_SCRIPT.md) is a ready-to-record 90-second walkthrough.
+
+**Separate leaderboard context:** A later [public community stack](https://www.kaggle.com/code/goodpjw2008/s6e12-part-4-265-oof-gentf-bag-lb-0-83899) reached **0.83899, rank 33** through [this submission notebook](https://www.kaggle.com/code/itsmarlo/s6e12-community-stack-submission). It is **not** an Autofit result and is excluded from the Autofit comparisons above. Public rank may differ from the final private ranking.
 
 ## Local files
 

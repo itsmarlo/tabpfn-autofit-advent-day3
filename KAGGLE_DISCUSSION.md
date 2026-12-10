@@ -59,6 +59,10 @@ This recreates the **protocol**, not the exact agent choices or score. The repor
 
 **Takeaway:** For this table and budget, Autofit's strongest contribution was an auditable test of plausible feature ideas. The resulting ensemble was effectively tied with the raw TabPFN-4 baseline. I would spend the next experiment on a controlled same-fold training-size comparison before claiming that more rows are the cause of the public-score difference.
 
-## Leaderboard update — 10 December 2026
+## 625k Autofit follow-up — validation gain did not transfer
+
+In the second Autofit session, the agent tested ordinal categorical markers and chose a **2:1 blend of that experiment with the raw TabPFN-4 baseline**. On the same single validation fold, ROC AUC rose from **0.835252 raw to 0.835366 ensemble** (+0.000114). I submitted the saved ensemble predictions on 10 December: **0.83541 public ROC AUC**, below the raw model's **0.83743**. The [session report](autofit-report-c75bb7-public.html) records the experiment. This is a genuine Autofit-generated submission with no community-stack predictions. The single-fold gain did not generalize to this public test subset; it does not establish why. The 200k pilot ensemble remains the best submitted Autofit feature-search result here at **0.83661**.
+
+## Separate community benchmark (not the Autofit entry)
 
 My best public score is now **0.83899 (rank 33)**, up from **0.83743 (rank 732 immediately before submission)**. I validated the 299,867-row output of [goodpjw2008's public community stack](https://www.kaggle.com/code/goodpjw2008/s6e12-part-4-265-oof-gentf-bag-lb-0-83899) against the competition sample and submitted it through [this reproducible notebook](https://www.kaggle.com/code/itsmarlo/s6e12-community-stack-submission). This is a separate, attributed community-model result. **Autofit did not produce the 0.83899 predictions**, so the controlled Autofit conclusion above is unchanged. The public score uses only part of the hidden test set and does not establish a final private-board ranking.
