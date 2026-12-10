@@ -40,6 +40,14 @@ I tested whether a small XGBoost component complements the **raw** 625k TabPFN-4
 
 The paired stratified bootstrap 95% interval for the confirmation gain is **+0.000063 to +0.000260 AUC** (200 resamples). I then fitted XGBoost on all 625k rows, kept the preselected 25% weight, and submitted the blend. It scored **0.83756 public AUC**, a **+0.00013** gain over the raw TabPFN submission's 0.83743. This is a modest public-subset gain, not a final private-board result. [The holdout script](xgb_tabpfn_holdout.py), [saved summary](xgb_tabpfn_holdout_result.json) and [submission builder](make_xgb_tabpfn_submission.py) document the test and final fit. Rerunning the analysis requires the original 625k Autofit session's raw baseline OOF files and predictions, which are not redistributed with Kaggle data. The blend never includes the public community stack.
 
+## What did not work
+
+- Stress/engagement features and the combined domain features both lost to raw TabPFN-4 on the pilot's locked folds. The pay/promotion blend gained only **0.000057 AUC**, too little to call a dependable improvement.
+- The 625k Autofit categorical ensemble gained **0.000114 AUC** on one fold, then scored **0.83541 public**, below the raw model's **0.83743**. The corrected experiment marking only `job_level`, `stock_option_level` and `performance_rating` categorical scored **0.835212**, also below the same-fold raw baseline's **0.835252**.
+- The later XGBoost blend's **+0.00013 public AUC** is modest. It did not beat the separate attributed community stack, and the private leaderboard may rank it differently.
+
+This exposed a practical [Autofit model-selection weakness](AUTOFIT_WEAKNESS.md): with `--single-fold`, a tiny positive gain can become the default final ensemble without an independent confirmation or prominent warning. The public-score reversal does **not** prove which part of the validation or refit process caused it.
+
 ## What the experiments mean
 
 Autofit did real work: it turned my suggestions into separate, auditable tests and built both submitted ensembles. **The best submitted Autofit feature-search score is 0.83661** from the 200k pilot. The 625k raw baseline reached 0.83743, and my separate TabPFN/XGBoost blend reached **0.83756**. The baseline's higher score than the pilot does not isolate the effect of more data because the validation design changed too. I would test training size on the same folds before claiming a benefit, and require a larger repeatable gain before adopting either engineered feature set.
