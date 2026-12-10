@@ -1,0 +1,25 @@
+# Advent Day 3 case study: when Autofit adds almost nothing
+
+**Competition:** [Kaggle Playground S6E12 employee attrition](https://www.kaggle.com/competitions/playground-series-s6e12)  
+**Kaggle user:** itsMarlo  
+**Public discussion:** [Autofit / TabPFN-4 case study](https://www.kaggle.com/competitions/playground-series-s6e12/discussion/764737)  
+**Current best public ROC AUC:** 0.83899 (rank 33 on 10 December 2026). This is a separate community stack submission, not an Autofit result.
+
+Autofit did real work here: it turned my pay, promotion and stress ideas into separate, fold-safe experiments and built an ensemble. On the fixed 200k-row, three-fold pilot, that ensemble gained only **0.000057 ROC AUC** over raw TabPFN-4. The stronger public submission came from a separate 625k-row **raw** model, not from feature search.
+
+| Step | Rows | Validation ROC AUC | Public ROC AUC | Interpretation |
+| --- | ---: | ---: | ---: | --- |
+| Raw TabPFN baseline | 200k | 0.834162, 3 folds | — | Pilot reference |
+| Steered pay + promotion | 200k | 0.834200, same folds | — | +0.000038 |
+| Steered stress interactions | 200k | 0.833984, same folds | — | Worse |
+| All domain interactions | 200k | 0.833767, same folds | — | Worse |
+| Autofit ensemble | 200k | **0.834219, same folds** | **0.83661** | +0.000057 vs raw |
+| Larger raw TabPFN | 625k | 0.835252, 1 fold | **0.83743** | Separate run; no controlled CV comparison |
+
+The pilot ensemble blended 67% pay/promotion with 33% baseline. Group pay medians were fitted only on each training fold. See the [pilot report](autofit-report-964d72-public.html) for every experiment and code diff, and the [larger raw-model report](autofit-report-c75bb7-public.html) for the second session.
+
+## Later leaderboard update
+
+On 10 December 2026, I validated and submitted the output of [goodpjw2008's public S6E12 community stack](https://www.kaggle.com/code/goodpjw2008/s6e12-part-4-265-oof-gentf-bag-lb-0-83899). Its 299,867 IDs matched the competition sample, with finite probabilities between 0 and 1. [My submission notebook](https://www.kaggle.com/code/itsmarlo/s6e12-community-stack-submission) records those checks. Public ROC AUC rose from 0.83743 to 0.83899, and rank moved from 732 to 33 at the time checked. This submission reused a public community model; it did **not** result from the Autofit experiments above. The public board is only a subset of the hidden test set.
+
+The [public discussion draft](KAGGLE_DISCUSSION.md) includes a compact rerun recipe from competition CSVs through a checked submission file. It reproduces the setup, while exact agent experiments and scores may differ. The public leaderboard uses only part of the test set. The 625k run changed training size and validation together, so its higher public score is a useful lead, not proof that more rows caused the gain.

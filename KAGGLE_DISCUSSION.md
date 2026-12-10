@@ -1,0 +1,64 @@
+# When Autofit feature search adds almost nothing to raw TabPFN-4
+
+I used Autofit on [Playground S6E12 employee attrition](https://www.kaggle.com/competitions/playground-series-s6e12). The interesting result was a near miss: Autofit tested my domain ideas with fold-safe transformations, but its best 200k-row ensemble improved raw TabPFN-4 by only **0.000057 ROC AUC**. A separate raw-feature model trained on more rows scored higher on Kaggle. That later result is a different experiment, not an Autofit feature-search gain.
+
+## The result in one table
+
+| Step | Training rows | Validation | ROC AUC | Public Kaggle AUC | What changed |
+| --- | ---: | --- | ---: | ---: | --- |
+| 1. Raw TabPFN-4 baseline | 200,000 | 3-fold CV | 0.834162 | — | Original 27 features; `id` dropped |
+| 2. Pay + promotion features | 200,000 | Same 3 folds | 0.834200 | — | Pay relative to role/level and promotion delay relative to tenure; fold-safe medians |
+| 3. Stress/engagement interactions | 200,000 | Same 3 folds | 0.833984 | — | Burnout, overtime, engagement and manager support; worse |
+| 4. All domain interactions | 200,000 | Same 3 folds | 0.833767 | — | Combined feature ideas; worse |
+| 5. Autofit ensemble | 200,000 | Same 3 folds | **0.834219** | **0.83661** | 67% pay/promotion experiment + 33% raw baseline |
+| 6. Larger raw TabPFN-4 | 625,000 | 1 fold | 0.835252 | **0.83743** | More rows, no engineered features |
+
+**Read rows 1–5 as the controlled comparison.** The ensemble gained 0.000057 AUC over the raw baseline on the same folds; that is too small to treat as a reliable improvement. Row 6 uses a different training size and validation protocol, so its validation AUC is not comparable with rows 1–5. Its public score is 0.00082 above the pilot submission, but the public leaderboard is only a subset of the hidden test set and does not isolate the effect of more rows. Rank was 296 when checked on 3 December 2026; it can move.
+
+## What I asked Autofit to do
+
+I suggested pay relative to a person's job role and level, and time since promotion relative to tenure. I also suggested burnout, overtime, engagement, work-life balance and manager-support interactions. Autofit separated the ideas, learned group pay medians inside each training fold, scored each experiment on locked folds, and blended only the useful candidate with the baseline. The [200k session report](https://storage.googleapis.com/kaggle-forum-message-attachments/3563836/56383/autofit-report-964d72-public.html) shows the code diffs and ensemble weights; the [625k raw-model report](https://storage.googleapis.com/kaggle-forum-message-attachments/3563836/56384/autofit-report-c75bb7-public.html) documents the second run. The stress features losing is part of the result, not a feature to hide.
+
+## Rerun the pilot
+
+1. Download `train.csv`, `test.csv` and `sample_submission.csv` from the [competition data page](https://www.kaggle.com/competitions/playground-series-s6e12/data) into a `data/` folder. Install [Autofit](https://docs.priorlabs.ai/autofit/installation), sign in with `autofit login`, and run `autofit doctor`. The script needs pandas and scikit-learn in your Python environment.
+2. Make the same 200,000-row stratified pilot and start an approval-gated run:
+
+```sh
+python - <<'PYTHON'
+import pandas as pd
+from sklearn.model_selection import train_test_split
+train = pd.read_csv('data/train.csv')
+pilot, _ = train_test_split(train, train_size=200_000,
+                            stratify=train['attrition'], random_state=42)
+pilot.sort_values('id').to_csv('data/train_pilot.csv', index=False)
+PYTHON
+autofit start data/train_pilot.csv --target attrition --metric roc_auc \
+  --drop id --cv-folds 3 --max-iterations 4 --test-set data/test.csv \
+  --approval --context "Predict employee attrition; compare each feature idea with raw TabPFN."
+```
+
+3. Use the session ID printed by `autofit start`. After the baseline, steer the run with: `autofit steer -s SESSION "Test pay relative to job_role and job_level with medians fitted inside each training fold, and years since promotion relative to tenure. Separately test burnout, overtime, engagement, work-life balance and manager support interactions."` Use `autofit wait -s SESSION` and `autofit approve -s SESSION` as it pauses. Review the diffs and scores before approving each experiment. Then run `autofit results -s SESSION` and `autofit predict -s SESSION data/test.csv -o outputs/predictions.csv`.
+4. Convert `proba_Yes` to Kaggle's `id,attrition` format, checking IDs and probability bounds:
+
+```sh
+python - <<'PYTHON'
+import pandas as pd
+sample = pd.read_csv('data/sample_submission.csv')
+pred = pd.read_csv('outputs/predictions.csv')
+assert {'id', 'proba_Yes'} <= set(pred.columns)
+assert len(pred) == len(sample)
+assert pred['id'].equals(sample['id'])
+assert pred['proba_Yes'].between(0, 1).all()
+sample['attrition'] = pred['proba_Yes']
+sample.to_csv('outputs/submission.csv', index=False)
+PYTHON
+```
+
+This recreates the **protocol**, not the exact agent choices or score. The reports above are the record of the original experiments. The 625k run needs a larger API budget and changes the validation design, so it is a separate follow-up, not part of this controlled pilot.
+
+**Takeaway:** For this table and budget, Autofit's strongest contribution was an auditable test of plausible feature ideas. The resulting ensemble was effectively tied with the raw TabPFN-4 baseline. I would spend the next experiment on a controlled same-fold training-size comparison before claiming that more rows are the cause of the public-score difference.
+
+## Leaderboard update — 10 December 2026
+
+My best public score is now **0.83899 (rank 33)**, up from **0.83743 (rank 732 immediately before submission)**. I validated the 299,867-row output of [goodpjw2008's public community stack](https://www.kaggle.com/code/goodpjw2008/s6e12-part-4-265-oof-gentf-bag-lb-0-83899) against the competition sample and submitted it through [this reproducible notebook](https://www.kaggle.com/code/itsmarlo/s6e12-community-stack-submission). This is a separate, attributed community-model result. **Autofit did not produce the 0.83899 predictions**, so the controlled Autofit conclusion above is unchanged. The public score uses only part of the hidden test set and does not establish a final private-board ranking.
