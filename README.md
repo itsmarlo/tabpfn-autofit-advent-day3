@@ -1,31 +1,57 @@
-# Autofit on Kaggle S6E12: a near tie with raw TabPFN-4
+# Advent Day 3: what Autofit learned on Kaggle S6E12
 
-**Start with the [public case study](https://www.kaggle.com/competitions/playground-series-s6e12/discussion/764737).** Autofit tested fold-safe pay, promotion and stress features on a 200,000-row pilot. Its best three-fold ensemble gained only **0.000057 ROC AUC** over the raw TabPFN-4 baseline. A separate 625,000-row raw model scored higher publicly, but used a different validation setup.
+This is my [Prior Labs Advent Day 3](https://platform.priorlabs.ai/advent/day/3) Track A case study on [Kaggle's employee-attrition competition](https://www.kaggle.com/competitions/playground-series-s6e12). I asked whether **Autofit could improve raw TabPFN-4** by testing ideas about pay, promotion and stress. Autofit ran the modelling experiments and made predictions. The first run ended in a near tie; a small validation gain in the second run reversed on Kaggle's public test.
 
-**Autofit results:** The 200k pilot ensemble scored **0.83661** publicly. A second 625k Autofit session found an ordinal categorical experiment and blended it 2:1 with the raw baseline. On one fixed fold, the ensemble improved ROC AUC from **0.835252 to 0.835366**, yet scored only **0.83541** publicly versus **0.83743** for the raw 625k model. The validation gain did not transfer to the public subset; see [ENTRY.md](ENTRY.md) and the [second session report](autofit-report-c75bb7-public.html). Autofit produced the experiments and the submitted predictions.
+The target is the probability that an employee leaves. Kaggle scores predictions by ROC AUC: higher means the model ranks leavers ahead of non-leavers more often. I kept Kaggle's test labels hidden and used validation rows from the training set to choose models. The public leaderboard uses only part of the hidden test set, so its score and rank are not the final result.
 
-| Pilot, same three folds | ROC AUC |
-| --- | ---: |
-| Raw TabPFN-4 | 0.834162 |
-| Pay + promotion | 0.834200 |
-| Stress interactions | 0.833984 |
-| All domain interactions | 0.833767 |
-| Autofit ensemble | **0.834219** |
+## Experiment 1: a 200,000-row pilot
 
-The larger raw model scored **0.835252** on one fold and **0.83743** publicly. Its validation score is not a controlled comparison with the pilot. See [ENTRY.md](ENTRY.md) for the full six-row table, [KAGGLE_DISCUSSION.md](KAGGLE_DISCUSSION.md) for the published rerun recipe, and the [pilot](autofit-report-964d72-public.html) and [larger raw-model](autofit-report-c75bb7-public.html) reports for experiment details. [WALKTHROUGH_SCRIPT.md](WALKTHROUGH_SCRIPT.md) is a ready-to-record 90-second walkthrough.
+I took a stratified 200,000-row sample from the competition training data and dropped `id`, which is a row identifier. Autofit compared ideas on the **same three validation folds**:
 
-**Separate leaderboard context:** A later [public community stack](https://www.kaggle.com/code/goodpjw2008/s6e12-part-4-265-oof-gentf-bag-lb-0-83899) reached **0.83899, rank 33** through [this submission notebook](https://www.kaggle.com/code/itsmarlo/s6e12-community-stack-submission). It is **not** an Autofit result and is excluded from the Autofit comparisons above. Public rank may differ from the final private ranking.
+| Model or feature idea | Three-fold validation AUC | Public Kaggle AUC |
+| --- | ---: | ---: |
+| Raw TabPFN-4 baseline | 0.834162 | Not submitted separately |
+| Pay relative to job role/level, plus promotion delay | 0.834200 | Not submitted separately |
+| Burnout, overtime, engagement and support interactions | 0.833984 | Not submitted separately |
+| All domain interactions together | 0.833767 | Not submitted separately |
+| Autofit ensemble: 67% pay/promotion + 33% raw | **0.834219** | **0.83661** |
 
-## Local files
+I steered Autofit toward pay relative to a person's job role and level, time since promotion relative to tenure, and stress-related interactions. It tested these separately, fitted group pay medians **inside each training fold** to avoid leaking validation data, and blended the one useful candidate with the baseline. The ensemble beat raw TabPFN-4 by **0.000057 AUC** on the same folds. That difference is too small to call a dependable improvement; the stress features made validation worse. The [pilot session report](autofit-report-964d72-public.html) records the experiments, code changes and ensemble weights.
 
-Download the competition's `train.csv`, `test.csv` and `sample_submission.csv` into ignored `data/`. The public discussion contains a self-contained sample → Autofit → checked submission recipe. The local equivalents are:
+## Experiment 2: 625,000 rows and categorical steering
+
+I ran a separate Autofit session on 625,000 rows to check a larger-data setup. Autofit tested whether explicitly treating low-cardinality ordinal columns as categorical helped TabPFN-4. It selected a **2:1 blend of that experiment and the raw baseline**. This run used one fixed validation fold, so its validation numbers cannot be compared directly with the three-fold pilot.
+
+| 625k model | One-fold validation AUC | Public Kaggle AUC |
+| --- | ---: | ---: |
+| Raw TabPFN-4 baseline | 0.835252 | **0.83743** |
+| Autofit categorical ensemble | **0.835366** | 0.83541 |
+
+The ensemble gained **0.000114 AUC** on its validation fold but lost **0.00202 AUC** against raw TabPFN-4 on the public test. I submitted the saved Autofit ensemble on 10 December 2026 after checking that its 299,867 IDs matched Kaggle's sample and that every probability was finite and between 0 and 1. This reversal shows that the tiny one-fold gain did not transfer to the public subset; it does not tell us whether the cause was fold selection, the categorical choices or public-test variation. The [second session report](autofit-report-c75bb7-public.html) records Autofit's choices and scores.
+
+## What the experiments mean
+
+Autofit did real work: it turned my suggestions into separate, auditable tests and built both submitted ensembles. **The best submitted Autofit feature-search score is 0.83661** from the 200k pilot. The 625k raw baseline reached 0.83743, but its higher score does not isolate the effect of more data because the validation design changed too. I would test training size on the same folds before claiming a benefit, and require a larger repeatable gain before adopting either engineered feature set.
+
+My account later reached **0.83899, rank 33** using [goodpjw2008's public community stack](https://www.kaggle.com/code/goodpjw2008/s6e12-part-4-265-oof-gentf-bag-lb-0-83899), checked and submitted through [this notebook](https://www.kaggle.com/code/itsmarlo/s6e12-community-stack-submission). **Autofit did not produce that submission.** It is leaderboard context, not evidence that Autofit improved the model. The [Kaggle discussion](https://www.kaggle.com/competitions/playground-series-s6e12/discussion/764737) and [full entry](ENTRY.md) keep these results separate.
+
+## Reproduce the pilot
+
+Download the competition's `train.csv`, `test.csv` and `sample_submission.csv` into ignored `data/`. Install [Autofit](https://docs.priorlabs.ai/autofit/installation), sign in with `autofit login`, and run `autofit doctor`. The scripts also need pandas and scikit-learn. Then:
 
 ```sh
 python prepare_pilot.py
-~/.autofit/bin/autofit start data/train_pilot.csv --target attrition --metric roc_auc \
+autofit start data/train_pilot.csv --target attrition --metric roc_auc \
   --drop id --cv-folds 3 --max-iterations 4 --test-set data/test.csv --approval
 ```
 
-Steer and approve the experiments as described in the public discussion. After `autofit predict -s SESSION data/test.csv -o outputs/autofit_predictions.csv`, run `python make_submission.py` to check IDs and write `outputs/submission_autofit.csv`. `baseline.py` is a separate histogram-gradient-boosting reference, not the raw TabPFN baseline in the table.
+Use the session ID returned by `autofit start`. Steer and approve the experiments as described in the [public discussion](https://www.kaggle.com/competitions/playground-series-s6e12/discussion/764737), which has the exact prompts and commands. When the run finishes:
 
-`data/` and `outputs/` are excluded from Git. Exact agent choices may vary on rerun; the HTML reports preserve the original experiment diffs and scores. The earlier `thinking_resume.py` is exploratory follow-up work and was not part of this Advent entry.
+```sh
+mkdir -p outputs
+autofit results -s SESSION
+autofit predict -s SESSION data/test.csv -o outputs/autofit_predictions.csv
+python make_submission.py
+```
+
+`make_submission.py` checks IDs and probability bounds, then writes `outputs/submission_autofit.csv`. This reruns the **protocol**, not the agent's exact choices or scores; the two public HTML reports preserve the original sessions. `data/` and `outputs/` are excluded from Git. `baseline.py` is a separate histogram-gradient-boosting reference, not the raw TabPFN-4 baseline in the tables.
