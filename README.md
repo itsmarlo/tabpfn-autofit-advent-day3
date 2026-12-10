@@ -29,9 +29,20 @@ I ran a separate Autofit session on 625,000 rows to check a larger-data setup. A
 
 The ensemble gained **0.000114 AUC** on its validation fold but lost **0.00202 AUC** against raw TabPFN-4 on the public test. I submitted the saved Autofit ensemble on 10 December 2026 after checking that its 299,867 IDs matched Kaggle's sample and that every probability was finite and between 0 and 1. This reversal shows that the tiny one-fold gain did not transfer to the public subset; it does not tell us whether the cause was fold selection, the categorical choices or public-test variation. The [second session report](autofit-report-c75bb7-public.html) records Autofit's choices and scores.
 
+## Follow-up: an independently tested TabPFN blend
+
+I tested whether a small XGBoost component complements the **raw** 625k TabPFN-4 model. This is my own TabPFN pipeline experiment, **not an Autofit-generated experiment**. It uses the saved raw TabPFN out-of-fold predictions from the second session. XGBoost trained on exactly the complementary 416,666 rows. I split the 208,334 held-out rows in half: one half selected XGBoost's stopping point and a weight from `{0, 0.25, 0.5, 0.75, 1}`; the other half was untouched until confirmation.
+
+| Held-out slice | Raw TabPFN-4 AUC | 75% TabPFN + 25% XGBoost AUC | Gain |
+| --- | ---: | ---: | ---: |
+| Select, 104,167 rows | 0.834045 | 0.834204 | +0.000159 |
+| Confirm, 104,167 rows | 0.836453 | 0.836613 | +0.000159 |
+
+The paired stratified bootstrap 95% interval for the confirmation gain is **+0.000063 to +0.000260 AUC** (200 resamples). I then fitted XGBoost on all 625k rows, kept the preselected 25% weight, and submitted the blend. It scored **0.83756 public AUC**, a **+0.00013** gain over the raw TabPFN submission's 0.83743. This is a modest public-subset gain, not a final private-board result. [The holdout script](xgb_tabpfn_holdout.py), [saved summary](xgb_tabpfn_holdout_result.json) and [submission builder](make_xgb_tabpfn_submission.py) document the test and final fit. Rerunning the analysis requires the original 625k Autofit session's raw baseline OOF files and predictions, which are not redistributed with Kaggle data. The blend never includes the public community stack.
+
 ## What the experiments mean
 
-Autofit did real work: it turned my suggestions into separate, auditable tests and built both submitted ensembles. **The best submitted Autofit feature-search score is 0.83661** from the 200k pilot. The 625k raw baseline reached 0.83743, but its higher score does not isolate the effect of more data because the validation design changed too. I would test training size on the same folds before claiming a benefit, and require a larger repeatable gain before adopting either engineered feature set.
+Autofit did real work: it turned my suggestions into separate, auditable tests and built both submitted ensembles. **The best submitted Autofit feature-search score is 0.83661** from the 200k pilot. The 625k raw baseline reached 0.83743, and my separate TabPFN/XGBoost blend reached **0.83756**. The baseline's higher score than the pilot does not isolate the effect of more data because the validation design changed too. I would test training size on the same folds before claiming a benefit, and require a larger repeatable gain before adopting either engineered feature set.
 
 My account later reached **0.83899, rank 33** using [goodpjw2008's public community stack](https://www.kaggle.com/code/goodpjw2008/s6e12-part-4-265-oof-gentf-bag-lb-0-83899), checked and submitted through [this notebook](https://www.kaggle.com/code/itsmarlo/s6e12-community-stack-submission). **Autofit did not produce that submission.** It is leaderboard context, not evidence that Autofit improved the model. The [Kaggle discussion](https://www.kaggle.com/competitions/playground-series-s6e12/discussion/764737) and [full entry](ENTRY.md) keep these results separate.
 

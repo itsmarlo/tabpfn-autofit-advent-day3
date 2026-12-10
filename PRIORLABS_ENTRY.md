@@ -4,8 +4,8 @@
 - **Kaggle username:** `itsMarlo`
 - **Short description:**
 
-  Track A — Autofit ran the modelling on Kaggle S6E12. On a locked 200k three-fold pilot it tested my fold-safe pay/promotion and stress ideas, then built an ensemble: +0.000057 CV AUC over raw TabPFN-4, 0.83661 public. A second 625k Autofit session found a categorical experiment and 2:1 ensemble: 0.835366 vs 0.835252 raw on one fold, but 0.83541 vs 0.83743 raw publicly. The repo includes reports, code diffs and rerun steps. The separate 0.83899 community submission is not an Autofit result.
+  Track A — Autofit tested my fold-safe pay/promotion and stress ideas on Kaggle S6E12, then built a 200k ensemble: +0.000057 CV AUC, 0.83661 public. A 625k categorical Autofit ensemble gained +0.000114 on one fold but fell from 0.83743 raw to 0.83541 publicly. Separately, my own TabPFN/XGBoost pipeline gained +0.000159 on untouched validation rows and scored 0.83756 public, +0.00013 over raw TabPFN. The repo has reports, code, exact scores and limitations. The attributed 0.83899 community stack is not an original-model or Autofit result.
 
 - **Video URL:** leave blank unless a walkthrough is recorded and published
 
-The 10 December update should point the entry to the dedicated Day 3 repo and link the public Kaggle discussion there.
+The 10 December update points the entry to the dedicated Day 3 repo and links the public Kaggle discussion there.
