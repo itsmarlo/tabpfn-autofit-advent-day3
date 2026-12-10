@@ -17,7 +17,7 @@ I used Autofit on [Playground S6E12 employee attrition](https://www.kaggle.com/c
 
 ## What I asked Autofit to do
 
-I suggested pay relative to a person's job role and level, and time since promotion relative to tenure. I also suggested burnout, overtime, engagement, work-life balance and manager-support interactions. Autofit separated the ideas, learned group pay medians inside each training fold, scored each experiment on locked folds, and blended only the useful candidate with the baseline. The [200k session report](https://storage.googleapis.com/kaggle-forum-message-attachments/3563836/56383/autofit-report-964d72-public.html) shows the code diffs and ensemble weights; the [625k session report](https://github.com/itsmarlo/tabpfn-autofit-advent-day3/blob/main/autofit-report-c75bb7-public.html) documents the second run, including the categorical-marker experiments and its ensemble. The stress features losing is part of the result, not a feature to hide.
+I suggested pay relative to a person's job role and level, and time since promotion relative to tenure. I also suggested burnout, overtime, engagement, work-life balance and manager-support interactions. Autofit separated the ideas, learned group pay medians inside each training fold, scored each experiment on locked folds, and blended only the useful candidate with the baseline. The [200k session report](https://storage.googleapis.com/kaggle-forum-message-attachments/3563836/56383/autofit-report-964d72-public.html) shows the code diffs and ensemble weights; the [complete 625k Autofit session report](https://github.com/itsmarlo/tabpfn-autofit-advent-day3/blob/main/autofit-report-c75bb7-public.html) documents all three experiments and the final ensemble. The earlier baseline-only attachment has been replaced with the complete report below. The stress features losing is part of the result, not a feature to hide.
 
 ## Rerun the pilot
 
@@ -55,13 +55,13 @@ sample.to_csv('outputs/submission.csv', index=False)
 PYTHON
 ```
 
-This recreates the **protocol**, not the exact agent choices or score. The reports above are the record of the original experiments. The 625k run needs a larger API budget and changes the validation design, so it is a separate follow-up, not part of this controlled pilot.
+This recreates the **protocol**, not the exact agent choices or score. The complete reports in the Day 3 repo record the original experiments. The 625k run needs a larger API budget and changes the validation design, so it is a separate follow-up, not part of this controlled pilot.
 
 **Takeaway:** For this table and budget, Autofit's strongest contribution was an auditable test of plausible feature ideas. The resulting ensemble was effectively tied with the raw TabPFN-4 baseline. I would spend the next experiment on a controlled same-fold training-size comparison before claiming that more rows are the cause of the public-score difference.
 
 ## 625k Autofit follow-up — validation gain did not transfer
 
-In the second Autofit session, the agent tested ordinal categorical markers and chose a **2:1 blend of that experiment with the raw TabPFN-4 baseline**. On the same single validation fold, ROC AUC rose from **0.835252 raw to 0.835366 ensemble** (+0.000114). I submitted the saved ensemble predictions on 10 December: **0.83541 public ROC AUC**, below the raw model's **0.83743**. The [session report](autofit-report-c75bb7-public.html) records the experiment. This is a genuine Autofit-generated submission with no community-stack predictions. The single-fold gain did not generalize to this public test subset; it does not establish why. The 200k pilot ensemble remains the best submitted Autofit feature-search result here at **0.83661**.
+In the second Autofit session, the agent tested ordinal categorical markers and chose a **2:1 blend of that experiment with the raw TabPFN-4 baseline**. On the same single validation fold, ROC AUC rose from **0.835252 raw to 0.835366 ensemble** (+0.000114). I submitted the saved ensemble predictions on 10 December: **0.83541 public ROC AUC**, below the raw model's **0.83743**. The [complete 625k session report](https://github.com/itsmarlo/tabpfn-autofit-advent-day3/blob/main/autofit-report-c75bb7-public.html) records the experiments and final ensemble; the corrected report is re-attached below. This is a genuine Autofit-generated submission with no community-stack predictions. The single-fold gain did not generalize to this public test subset; it does not establish why. The 200k pilot ensemble remains the best submitted Autofit feature-search result here at **0.83661**.
 
 I filed [PriorLabs/autofit issue #31](https://github.com/PriorLabs/autofit/issues/31) with a public-data repro and a request for a warning or confirmation fold when a tiny single-fold gain becomes the final model. The score reversal itself does not prove a code defect.
 
