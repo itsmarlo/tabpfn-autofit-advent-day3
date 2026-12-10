@@ -40,6 +40,28 @@ I tested whether a small XGBoost component complements the **raw** 625k TabPFN-4
 
 The paired stratified bootstrap 95% interval for the confirmation gain is **+0.000063 to +0.000260 AUC** (200 resamples). I then fitted XGBoost on all 625k rows, kept the preselected 25% weight, and submitted the blend. It scored **0.83756 public AUC**, a **+0.00013** gain over the raw TabPFN submission's 0.83743. This is a modest public-subset gain, not a final private-board result. [The holdout script](xgb_tabpfn_holdout.py), [saved summary](xgb_tabpfn_holdout_result.json) and [submission builder](make_xgb_tabpfn_submission.py) document the test and final fit. Rerunning the analysis requires the original 625k Autofit session's raw baseline OOF files and predictions, which are not redistributed with Kaggle data. The blend never includes the public community stack.
 
+## What I told Autofit, and what changed because of it
+
+Both sessions started from raw TabPFN-4 with only `id` dropped. Each later experiment came from my steering, and the session reports show the code diff Autofit wrote for each one.
+
+**200k pilot ([report](autofit-report-964d72-public.html), 3 fixed folds).** My session context described the data (independent employees, stratified folds, ROC AUC on probability of Yes) and pointed at burnout, engagement, overtime, work-life balance, manager support, tenure, salary and promotion history. After the baseline, I told Autofit to try pay relative to job role and level, plus promotion stagnation relative to tenure, with group statistics computed on training rows only. I also asked it to try the stress interactions and report which helped.
+
+| | Before steering | After steering |
+| --- | --- | --- |
+| What Autofit built | Raw TabPFN-4, 0.834162 | Its own combined interactions (0.833767); an isolated pay/promotion experiment with medians fitted inside each fold (0.834200); separate stress interactions (0.833984) |
+| What it kept | — | 67% pay/promotion + 33% raw ensemble, **0.834219** (+0.000057); stress features dropped |
+
+**625k session ([report](autofit-report-c75bb7-public.html), 1 fixed fold).** I asked for one isolated change: mark low-cardinality ordinal columns as categorical for TabPFN-4. My first list was wrong. `education_level` is already a string, and `work_life_balance_score` and `manager_support_score` have about 90 float values each. I sent a correction and asked for a rerun with only `job_level`, `stock_option_level` and `performance_rating` marked.
+
+| Experiment | One-fold AUC | vs raw |
+| --- | ---: | ---: |
+| 001 Raw TabPFN-4 | 0.835252 | — |
+| 002 My first list (6 columns, including the two float scores) | 0.835341 | +0.000089 |
+| 003 Corrected list (3 true ordinal integers) | 0.835212 | −0.000040 |
+| Autofit ensemble: 67% of 002 + 33% raw | **0.835366** | +0.000114 |
+
+The steering clearly changed what Autofit built. Without it, the 625k session would have ended at the raw baseline, which is where the original report snapshot stopped. It did not produce a dependable gain, though. The corrected categorical list scored below raw, so the ensemble's small validation gain rests on the experiment that treated two float scores as categories. On Kaggle's public test, that ensemble scored 0.83541, against 0.83743 for raw TabPFN-4.
+
 ## What did not work
 
 - Stress/engagement features and the combined domain features both lost to raw TabPFN-4 on the pilot's locked folds. The pay/promotion blend gained only **0.000057 AUC**, too little to call a dependable improvement.
