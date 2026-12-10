@@ -4,7 +4,7 @@
 - **Kaggle username:** `itsMarlo`
 - **Short description:**
 
-  Track A — Autofit tested my fold-safe pay/promotion and stress ideas on Kaggle S6E12, then built a 200k ensemble: +0.000057 CV AUC, 0.83661 public. A 625k categorical Autofit ensemble gained +0.000114 on one fold but fell from 0.83743 raw to 0.83541 publicly. Separately, my own TabPFN/XGBoost pipeline gained +0.000159 on untouched validation rows and scored 0.83756 public, +0.00013 over raw TabPFN. The repo has reports, code, exact scores and limitations. The attributed 0.83899 community stack is not an original-model or Autofit result.
+  Track A — Autofit tested my fold-safe pay/promotion and stress ideas on Kaggle S6E12, then built a 200k ensemble: +0.000057 CV AUC, 0.83661 public. A 625k categorical Autofit ensemble gained +0.000114 on one fold but fell from 0.83743 raw to 0.83541 publicly. I filed PriorLabs/autofit issue #31 with a repro and a proposed single-fold warning. Separately, my own TabPFN/XGBoost pipeline scored 0.83756 public, +0.00013 over raw. The repo has reports, code, exact scores and honest negatives. The 0.83899 community stack is attributed, not claimed as our model.
 
 - **Video URL:** leave blank unless a walkthrough is recorded and published
 
