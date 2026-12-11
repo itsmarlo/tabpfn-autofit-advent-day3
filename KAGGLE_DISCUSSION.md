@@ -67,7 +67,7 @@ I filed [PriorLabs/autofit issue #31](https://github.com/PriorLabs/autofit/issue
 
 ## Update: rerun with a stronger validation setup
 
-Thanks to the feedback on the validation design. Three folds train each model on only 2/3 of the rows, and the 625k run used a single fold of that kind. The suggestion was: for a single fold, split into at least 5 folds (Autofit defaults to 8) and run 20+ experiments, rather than add a significance warning.
+Thanks to [Prior Labs' feedback on the validation design](https://github.com/PriorLabs/autofit/issues/31#issuecomment-7613236567). Three folds train each model on only 2/3 of the rows, and the 625k run used a single fold of that kind. The suggestion was: for a single fold, split into at least 5 folds (Autofit defaults to 8) and run 20+ experiments, rather than add a significance warning. Treating a positive validation gain as an improvement is by design. I opened [draft PR #32](https://github.com/PriorLabs/autofit/pull/32) before that reply; it remains a proposal, not an accepted fix.
 
 A full-data run (699,689 rows, one fold of 8) scored **0.835341** for raw TabPFN-4. Each experiment cost about 982k TabPFN tokens, so only about 5 fit in my daily quota. I therefore reran on a stratified **100k** sample with **one fold of 8** (87.5k train / 12.5k validation), **20 experiments**, and `test.csv` as a fixed test set:
 
@@ -77,7 +77,7 @@ A full-data run (699,689 rows, one fold of 8) scored **0.835341** for raw TabPFN
 | Best: education rank + out-of-fold target encodings (role, role × level, dept × work mode) | 0.833295 | +0.000169 |
 | Autofit ensemble (25% each: best, best without sign flips, + peer-median gaps, + frequency counts) | **0.833350** | +0.000224 |
 
-10 of 19 experiments beat raw. Frequency counts, pay ratios, a logistic-regression risk feature and several TabPFN preprocessing settings did not. Public score: **pending**. [Session report](https://github.com/itsmarlo/tabpfn-autofit-advent-day3/blob/main/autofit-report-5d65f0-public.html).
+10 of 19 experiments beat raw. Frequency counts, pay ratios, a logistic-regression risk feature and several TabPFN preprocessing settings did not. I submitted the final ensemble on 11 December: **0.83582 public ROC AUC**. That is above the earlier 625k categorical ensemble's 0.83541 but below the 200k pilot's 0.83661. Training size and validation setup differ, so those comparisons do not isolate the effect of the new setup. I did not submit the 100k raw baseline publicly; the +0.000224 gain is a within-fold result. [Complete 20-experiment session report](https://github.com/itsmarlo/tabpfn-autofit-advent-day3/blob/main/autofit-report-5d65f0-public.html).
 
 ## New own TabPFN pipeline: small confirmed blend gain
 

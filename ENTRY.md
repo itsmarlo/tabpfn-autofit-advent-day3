@@ -32,7 +32,7 @@ The [public discussion draft](KAGGLE_DISCUSSION.md) includes a compact rerun rec
 
 ## Third Autofit session: rerun after reviewer feedback
 
-A reviewer advised one fold of 8 instead of 3 folds, and at least 20 experiments. On 699,689 rows that cost about 982k TabPFN tokens per experiment (raw baseline 0.835341), so I reran on a stratified 100k sample: one fold of 8, 20 experiments, with `test.csv` as a fixed test set. Raw TabPFN-4 scored **0.833126**. The best experiment, education rank plus out-of-fold target encodings, scored **0.833295** (+0.000169). Autofit's four-way ensemble scored **0.833350** (+0.000224). Ten of 19 experiments beat raw. The [session report](autofit-report-5d65f0-public.html) has every diff. Public score: pending.
+A reviewer advised one fold of 8 instead of 3 folds, and at least 20 experiments. On 699,689 rows that cost about 982k TabPFN tokens per experiment (raw baseline 0.835341), so I reran on a stratified 100k sample: one fold of 8, 20 experiments, with `test.csv` as a fixed test set. Raw TabPFN-4 scored **0.833126**. The best experiment, education rank plus out-of-fold target encodings, scored **0.833295** (+0.000169). Autofit's four-way ensemble scored **0.833350** (+0.000224). Ten of 19 experiments beat raw. The [session report](autofit-report-5d65f0-public.html) has every diff. The submitted ensemble scored **0.83582 public ROC AUC** on 11 December 2026. A raw 100k public counterpart was not submitted, and the changed training size prevents a controlled comparison with the earlier runs.
 
 ## Autofit weakness and honest negatives
 

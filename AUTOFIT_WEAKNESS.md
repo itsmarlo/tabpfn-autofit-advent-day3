@@ -2,6 +2,8 @@
 
 Filed as [PriorLabs/autofit #31](https://github.com/PriorLabs/autofit/issues/31).
 
+**11 December update:** [Prior Labs responded](https://github.com/PriorLabs/autofit/issues/31#issuecomment-7613236567) that accepting any positive validation gain is by design. They attribute the reversal more plausibly to my three-fold, single-fold validation setup and short search, and recommend at least five folds and 20 experiments. I followed that advice in the [100k rerun](README.md#experiment-3-rerun-after-reviewer-feedback), which scored 0.83582 publicly. The issue text below records my original proposal; it should not be read as an established Autofit defect.
+
 ## Summary
 
 With `--single-fold`, Autofit selected a 2:1 categorical/raw TabPFN-4 ensemble after a **+0.000114 ROC AUC** gain on the one locked validation fold. That ensemble later scored **0.83541** on Kaggle's public test, while the raw baseline scored **0.83743**. The public reversal does not prove a code bug or identify its cause. It shows a practical weakness in the final-model workflow: a very small one-fold gain can be promoted to the final model without a prominent stability warning or an independent confirmation step.
