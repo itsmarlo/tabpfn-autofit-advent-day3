@@ -60,6 +60,8 @@ I first tried that on all 699,689 rows (session 60753b, one fold of 8). Its raw 
 
 Ten of the 19 experiments after the baseline scored above it; nine did not. The [session report](autofit-report-5d65f0-public.html) has all 20 experiments with their code diffs. Autofit's own closing note says nothing clearly beat raw TabPFN-4. It found changes that add nothing still moving the score by about −0.0003 to +0.0001 on this 12,500-row fold. It also noticed that `total_working_years` is a whole number in 49.6% of rows, against about 10% for other one-decimal columns, which suggests two generation modes; flagging this did not help TabPFN. The ensemble was refitted on all 100k rows and its test predictions passed the same ID and probability checks (`outputs/submission_autofit_5d65f0.csv`). **Public score: pending submission.**
 
+This rerun tests the recommended split proportion and search depth within the available token budget. Because it trains on 87,500 rows per experiment rather than the larger run's hundreds of thousands, its score cannot verify the full-data public-score estimate in the feedback or isolate the effect of the validation change.
+
 ## What I told Autofit, and what changed because of it
 
 Both sessions started from raw TabPFN-4 with only `id` dropped. Each later experiment came from my steering, and the session reports show the code diff Autofit wrote for each one.
@@ -90,9 +92,9 @@ The steering clearly changed what Autofit built. Without it, the 625k session wo
 - The 625k Autofit categorical ensemble gained **0.000114 AUC** on one fold, then scored **0.83541 public**, below the raw model's **0.83743**. The corrected experiment marking only `job_level`, `stock_option_level` and `performance_rating` categorical scored **0.835212**, also below the same-fold raw baseline's **0.835252**.
 - The later XGBoost blend's **+0.00013 public AUC** is modest. It did not beat the separate attributed community stack, and the private leaderboard may rank it differently.
 
-This exposed a practical Autofit model-selection weakness, filed as [PriorLabs/autofit issue #31](https://github.com/PriorLabs/autofit/issues/31) with a [local repro summary](AUTOFIT_WEAKNESS.md): with `--single-fold`, a tiny positive gain can become the default final ensemble without an independent confirmation or prominent warning. I opened [draft PR #32](https://github.com/PriorLabs/autofit/pull/32) to warn in `autofit results` and the HTML report when a final ROC AUC ensemble has less than a 0.001 single-fold gain. The warning leaves model selection unchanged; all 1,223 tests pass. The public-score reversal does **not** prove which part of the validation or refit process caused it.
+I initially interpreted the small gain as a model-selection weakness and filed [issue #31](https://github.com/PriorLabs/autofit/issues/31) with a [repro summary](AUTOFIT_WEAKNESS.md). I also opened [draft PR #32](https://github.com/PriorLabs/autofit/pull/32) to show a warning for gains below 0.001 ROC AUC. The PR passes 1,223 tests but has not been accepted. The public-score reversal does **not** prove a code defect or isolate the cause.
 
-A reviewer disagreed with the premise. In their view, treating any validation gain as an improvement is by design, a warning or significance estimate would not help, and the fix is a stronger validation setup: more folds for a single-fold run, and more experiments. Experiment 3 follows that advice. I have left the issue and draft PR open for the maintainers to decide.
+[Prior Labs clarified](https://github.com/PriorLabs/autofit/issues/31#issuecomment-7613236567) that accepting any positive validation gain is by design. Their diagnosis is that my three-fold, single-fold setup and three experiments were not robust enough; they recommend at least five folds (eight by default) and at least 20 experiments. They do not expect a significance estimate to help. Experiment 3 follows that advice while documenting the 100k-sample tradeoff. The issue and draft PR remain open for the maintainers to decide.
 
 ## What the experiments mean
 
