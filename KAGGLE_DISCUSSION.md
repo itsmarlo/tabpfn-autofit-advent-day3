@@ -1,4 +1,4 @@
-# When Autofit feature search adds almost nothing to raw TabPFN-4
+# Autofit + TabPFN-4 on S6E12: 20 experiments and a validation lesson
 
 I used Autofit on [Playground S6E12 employee attrition](https://www.kaggle.com/competitions/playground-series-s6e12). The interesting result was a near miss: Autofit tested my domain ideas with fold-safe transformations, but its best 200k-row ensemble improved raw TabPFN-4 by only **0.000057 ROC AUC**. A separate raw-feature model trained on more rows scored higher on Kaggle. That later result is a different experiment, not an Autofit feature-search gain.
 
