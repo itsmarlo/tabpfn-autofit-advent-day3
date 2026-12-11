@@ -30,6 +30,10 @@ On 10 December 2026, I validated and submitted the output of [goodpjw2008's publ
 
 The [public discussion draft](KAGGLE_DISCUSSION.md) includes a compact rerun recipe from competition CSVs through a checked submission file. It reproduces the setup, while exact agent experiments and scores may differ. The public leaderboard uses only part of the test set. The 625k run changed training size and validation together, so its higher public score is a useful lead, not proof that more rows caused the gain.
 
+## Third Autofit session: rerun after reviewer feedback
+
+A reviewer advised one fold of 8 instead of 3 folds, and at least 20 experiments. On 699,689 rows that cost about 982k TabPFN tokens per experiment (raw baseline 0.835341), so I reran on a stratified 100k sample: one fold of 8, 20 experiments, with `test.csv` as a fixed test set. Raw TabPFN-4 scored **0.833126**. The best experiment, education rank plus out-of-fold target encodings, scored **0.833295** (+0.000169). Autofit's four-way ensemble scored **0.833350** (+0.000224). Ten of 19 experiments beat raw. The [session report](autofit-report-5d65f0-public.html) has every diff. Public score: pending.
+
 ## Autofit weakness and honest negatives
 
 The stress interactions and combined features lost to raw TabPFN on the pilot folds. The pay/promotion blend's +0.000057 AUC gain is too small to trust. On the 625k session, Autofit chose a categorical ensemble after a +0.000114 one-fold gain, but the public score fell from 0.83743 raw to 0.83541; the corrected categorical-only experiment also scored below raw on that fold. I filed [PriorLabs/autofit issue #31](https://github.com/PriorLabs/autofit/issues/31) with public-data preparation, reproduction commands, exact results and a request for a warning or confirmation fold when tiny single-fold gains become final models. The public-board reversal does not prove a code defect or isolate its cause.

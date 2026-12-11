@@ -65,6 +65,20 @@ In the second Autofit session, the agent tested ordinal categorical markers and 
 
 I filed [PriorLabs/autofit issue #31](https://github.com/PriorLabs/autofit/issues/31) with a public-data repro and a request for a warning or confirmation fold when a tiny single-fold gain becomes the final model. The score reversal itself does not prove a code defect.
 
+## Update: rerun with a stronger validation setup
+
+Thanks to the feedback on the validation design. Three folds train each model on only 2/3 of the rows, and the 625k run used a single fold of that kind. The suggestion was: for a single fold, split into at least 5 folds (Autofit defaults to 8) and run 20+ experiments, rather than add a significance warning.
+
+A full-data run (699,689 rows, one fold of 8) scored **0.835341** for raw TabPFN-4. Each experiment cost about 982k TabPFN tokens, so only about 5 fit in my daily quota. I therefore reran on a stratified **100k** sample with **one fold of 8** (87.5k train / 12.5k validation), **20 experiments**, and `test.csv` as a fixed test set:
+
+| Model | One-fold-of-8 ROC AUC | vs raw |
+| --- | ---: | ---: |
+| Raw TabPFN-4 | 0.833126 | — |
+| Best: education rank + out-of-fold target encodings (role, role × level, dept × work mode) | 0.833295 | +0.000169 |
+| Autofit ensemble (25% each: best, best without sign flips, + peer-median gaps, + frequency counts) | **0.833350** | +0.000224 |
+
+10 of 19 experiments beat raw. Frequency counts, pay ratios, a logistic-regression risk feature and several TabPFN preprocessing settings did not. Public score: **pending**. [Session report](https://github.com/itsmarlo/tabpfn-autofit-advent-day3/blob/main/autofit-report-5d65f0-public.html).
+
 ## New own TabPFN pipeline: small confirmed blend gain
 
 **New own-pipeline result, separate from Autofit feature search:** I tested a 75% raw TabPFN-4 / 25% XGBoost blend. XGBoost trained on the same 416,666 rows as the saved 625k-session TabPFN validation model. Half of the 208,334 held-out rows selected the tree stopping point and blend weight; the other half was untouched for confirmation. AUC improved from **0.836453 raw to 0.836613 blend** on confirmation (+0.000159). After fitting XGBoost on all 625k rows, the submitted blend scored **0.83756 public**, versus **0.83743 raw** (+0.00013). [Code and exact scores](https://github.com/itsmarlo/tabpfn-autofit-advent-day3) are in the repo. This is my own TabPFN pipeline, **not an Autofit-generated experiment**, and the public result does not guarantee a private-board gain.
